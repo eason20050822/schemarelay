@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "schemarelay"
+version = "0.1.0"
+description = "Trace JSON Schema behavior across MCP and constrained decoding."
+requires-python = ">=3.10"
+dependencies = ["jsonschema>=4.23,<5", "pydantic>=2.10,<3", "httpx>=0.27,<1", "tokenizers==0.23.3"]
+license = {text = "MIT"}
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10","ruff>=0.11,<1"]
+
+[project.scripts]
+schemarelay = "schemarelay.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["schemarelay*"]
+
+[tool.setuptools.package-data]
+schemarelay = ["*.json","*.gz","corpus/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4","E7","E9","F","I"]

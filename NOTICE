@@ -1,0 +1,7 @@
+SchemaRelay includes Qwen/Qwen2.5-Coder-7B-Instruct tokenizer.json under
+Apache-2.0 (LICENSE.tokenizer). Source and SHA-256
+https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct/blob/main/tokenizer.json
+c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539
+The tokenizer loader and local process lifecycle adapt MIT-licensed code
+from eason20050822/cutwitness at 12d9d284b10f65b5449f9d3273881529efc772f5.
+Copyright (c) 2026 eason20050822. See LICENSE. No model weights are bundled.

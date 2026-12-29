@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:schemarelay:pattern-01",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z]+$",
+      "minLength": 1,
+      "maxLength": 4
+    }
+  },
+  "required": [
+    "code"
+  ],
+  "additionalProperties": false
+}
