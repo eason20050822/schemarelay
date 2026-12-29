@@ -91,6 +91,26 @@ code{color:#91bbff}summary{cursor:pointer}strong{margin-right:18px}</style><h1>S
 
 def pytest_source(runs):
     # Trusted opt-in values can replace the captured stage on the next CI run.
+    def generated(run):
+        import json
+
+        values = []
+        for row in run["probes"]:
+            for check in row["checks"]:
+                if check.get("reason") not in (
+                    "echo_valid",
+                    "echo_invalid",
+                    "substitution",
+                    "other_invalid",
+                ):
+                    continue
+                if "generated" in check:
+                    values.append(check["generated"])
+                else:
+                    text = check["turn"]["response"]["choices"][0]["message"]["content"]
+                    values.append(json.loads(text))
+        return values
+
     cases = [
         dict(
             schema=r["layers"][0]["declared"],
@@ -99,6 +119,7 @@ def pytest_source(runs):
             values=[p["value"] for p in r["probes"]],
             preset=r["preset"],
             captured=blocked(r),
+            emitted=generated(r),
             live=any(stage["mode"] == "llama.cpp" for stage in r["layers"]),
         )
         for r in runs
@@ -109,6 +130,7 @@ import os
 
 import pytest
 
+from schemarelay.core.schema import issues
 from schemarelay.core.trace import PRESETS, blocked, trace
 from schemarelay.eval.protocol import live_decoder
 from schemarelay.proxy import stdio_tool
@@ -123,6 +145,8 @@ def test_tool_contract(case):
     proxy = os.environ.get("RELAY_PROXY", case["preset"])
     url = os.environ.get("RELAY_BACKEND")
     if proxy == "stdio" or (case["live"] and not url):
+        for actual in case["emitted"]:
+            assert not issues(case["schema"], actual), (actual, "Set RELAY_BACKEND to retest")
         assert not case["captured"], "Captured fault. Set RELAY_PROXY or RELAY_BACKEND to retest."
         return
     observed = None

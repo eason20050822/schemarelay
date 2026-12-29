@@ -1,0 +1,116 @@
+import { test, expect, type Page } from '@playwright/test'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+const portable = pathToFileURL(resolve(process.env.RELAY_HTML || '../standalone/SchemaRelay.html')).href
+const visit = (page: Page, key: string) => page.locator('nav a[href="#/' + key + '"]').click()
+const clipboard = (page: Page) => page.evaluate(() => navigator.clipboard.readText())
+for (const mode of ['web', 'offline']) {
+  test.describe(mode, () => {
+    const errors: string[] = []
+    test.beforeEach(async ({ page, context, baseURL }) => {
+      errors.length = 0
+      if (mode === 'offline') await context.setOffline(true)
+      page.on('pageerror', (err) => errors.push(err.message))
+      page.on('request', (req) => {
+        if (/^https?:/.test(req.url()) && (mode === 'offline' || !req.url().startsWith(baseURL!)))
+          errors.push(req.url())
+      })
+      await page.goto(mode === 'offline' ? portable : baseURL!)
+      await expect(page.locator('.trace h1')).toHaveText('跨层追踪台')
+      await page.evaluate(() => document.fonts.ready)
+    })
+    test.afterEach(() => expect(errors).toEqual([]))
+    test('live pattern, raw bytes, valid control and regression clipboard', async ({ page }) => {
+      await expect(page.locator('.step')).toHaveCount(5)
+      await expect(page.locator('.anchor')).toHaveAttribute('data-stage', 'decoder')
+      await expect(page.locator('.summary')).toContainText('FALSE_ACCEPT')
+      await expect(page.locator('.hotline')).toContainText('maxLength')
+      await expect(page.locator('.generation')).toHaveText('{"code":"abcde"}')
+      await page.getByLabel('复制 pytest 用例').click()
+      await expect.poll(() => clipboard(page)).toContain('assert not issues(')
+      await page.locator('.raw summary').click()
+      const turn = JSON.parse(await page.locator('.raw pre').innerText())
+      expect(turn.response.usage.total_tokens).toBeGreaterThan(0)
+      expect(turn.request.response_format.json_schema.schema.properties.code.maxLength).toBe(4)
+      await page.locator('[data-probe="0"]').click()
+      await expect(page.locator('.anchor')).toHaveCount(0)
+      await expect(page.locator('.generation')).toHaveText('{"code":"abcd"}')
+      await page.locator('[data-probe="3"]').click()
+      await expect(page.locator('.summary')).toContainText('无法推断')
+    })
+    test('response stripping, validator cache and rewrite control', async ({ page }) => {
+      await page.getByRole('button', { name: '返回路径' }).click()
+      await expect(page.locator('.step')).toHaveCount(3)
+      await expect(page.locator('[data-stage=decoder]')).toHaveCount(0)
+      await expect(page.locator('.summary')).toContainText('annotations')
+      await expect(page.locator('[data-stage=client]')).toContainText('UNCHECKED')
+      await page.getByLabel('选择追踪场景').selectOption('stale')
+      await expect(page.locator('.anchor')).toHaveAttribute('data-stage', 'client')
+      await expect(page.locator('.summary')).toContainText('旧校验器')
+      await page.getByLabel('选择追踪场景').selectOption('equivalent')
+      await expect(page.locator('.anchor')).toHaveCount(0)
+      await page.getByLabel('选择 Schema').selectOption('nested-10')
+      await expect(page.locator('.tool-name')).toContainText('read_cache')
+    })
+    test('240 native cells, matrix drill-down and permalink', async ({ page }) => {
+      await visit(page, 'matrix')
+      await expect(page.locator('.heat-row:not(.heat-head)')).toHaveCount(60)
+      await expect(page.locator('.tile[aria-label*="/ decoder /"]')).toHaveCount(240)
+      await expect(page.locator('button.FALSE_ACCEPT')).toHaveCount(18)
+      await page.getByLabel('约束族').selectOption('pattern')
+      await expect(page.locator('.spec-cell')).toHaveCount(10)
+      await page.getByLabel('查找声明').fill('lookup_code')
+      await page.getByLabel('pattern-01 / decoder / P3 / FALSE_ACCEPT').click()
+      await expect(page.getByRole('dialog')).toContainText('abcde')
+      await page.locator('.drawer .raw summary').first().click()
+      await expect(page.locator('.drawer .raw pre').first()).toContainText('usage')
+      await page.getByText('打开跨层追踪').click()
+      await expect(page.locator('.summary')).toContainText('FALSE_ACCEPT')
+      await page.reload()
+      await expect(page.locator('.generation')).toHaveText('{"code":"abcde"}')
+    })
+    test('confidence intervals, token chart and valid but wrong arguments', async ({ page }) => {
+      await visit(page, 'lab')
+      await expect(page.locator('.plot svg.recharts-surface')).toHaveCount(2)
+      await expect(page.locator('.recharts-errorBar')).toHaveCount(6)
+      await expect(page.locator('.ledger')).toContainText('0 次重试')
+      await page.getByRole('button', { name: 'Token 成本' }).click()
+      await expect(page.locator('.chart').last()).toContainText('3,606 + 431')
+      await page.getByLabel('筛选题目').selectOption('wrong')
+      await expect(page.locator('.trial')).toHaveCount(2)
+      const trial = page.locator('.trial').filter({ hasText: 'call-13' })
+      await trial.locator('> summary').click()
+      await expect(trial).toContainText('"pl"')
+      await expect(trial).toContainText('"pla"')
+      await trial.locator('details summary').click()
+      await expect(trial.locator('details pre')).toContainText('completion_tokens')
+      await page.getByLabel('筛选题目').selectOption('retry')
+      await expect(page.locator('.trial')).toHaveCount(0)
+    })
+    test('CLI snippets and dynamic backend URL', async ({ page }) => {
+      await visit(page, 'cli')
+      await page.getByRole('button', { name: 'TypeScript' }).click()
+      await page.getByLabel('复制 MCP').click()
+      await expect.poll(() => clipboard(page)).toContain('node examples/gateway.ts')
+      await page.getByLabel('回环端口').fill('71520')
+      await expect(page.getByLabel('复制 backend')).toHaveCount(0)
+      await page.getByLabel('回环端口').fill('30291')
+      await expect(page.locator('.guides')).toContainText('http://127.0.0.1:30291')
+    })
+    test('375px interactions across all panels', async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 })
+      for (const key of ['trace', 'matrix', 'lab', 'cli']) {
+        await visit(page, key)
+        await expect(page.locator('nav [aria-current=page]')).toHaveAttribute('href', '#/' + key)
+        if (key === 'trace') await page.locator('.raw summary').click()
+        if (key === 'matrix') {
+          await page.locator('button.FALSE_ACCEPT').first().click()
+          await page.getByLabel('关闭证据').click()
+        }
+        if (key === 'lab') await page.locator('.trial>summary').first().click()
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
+      }
+    })
+  })
+}

@@ -1,0 +1,41 @@
+{
+  "name": "relay",
+  "description": "Look up a short lowercase code",
+  "annotations": {
+    "readOnlyHint": true
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "urn:schemarelay:pattern-01",
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string",
+        "pattern": "^[a-z]+$",
+        "minLength": 1,
+        "maxLength": 4
+      }
+    },
+    "required": [
+      "code"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "urn:schemarelay:pattern-01",
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string",
+        "pattern": "^[a-z]+$",
+        "minLength": 1,
+        "maxLength": 4
+      }
+    },
+    "required": [
+      "code"
+    ],
+    "additionalProperties": false
+  }
+}
