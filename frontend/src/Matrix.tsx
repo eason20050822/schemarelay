@@ -76,6 +76,11 @@ function Inspect({
               <p>{live ? 'llama.cpp 原始输出' : '同一探针的独立 llama.cpp 原始输出'}</p>
               <pre>{actual.result.text ?? '无生成文本'}</pre>
               <Raw label="原始请求、响应与 Token" value={actual.turns[0]} />
+              {actual.reason === 'substitution' && (
+                <a className="btn prefix-jump" href={'#/matrix/v2/' + id + '/' + probe}>
+                  核对原生语法掩码 <ArrowUpRight size={14} />
+                </a>
+              )}
             </>
           )}
           <Raw label="本层声明及有效规则" value={layer} />
@@ -224,7 +229,9 @@ export default function Matrix() {
                     run.id,
                     side,
                     mode,
-                    run.probes.findIndex((p) => p.first) >= 0 ? run.probes.findIndex((p) => p.first) : 2,
+                    run.probes.findIndex((p) => p.first) >= 0
+                      ? run.probes.findIndex((p) => p.first)
+                      : 2,
                   )
                 }
               >
@@ -235,7 +242,9 @@ export default function Matrix() {
         </div>
         {!runs.length && <p className="empty">没有符合条件的声明。</p>}
       </div>
-      {selection && <Inspect selection={selection} side={side} mode={mode} close={() => select(null)} />}
+      {selection && (
+        <Inspect selection={selection} side={side} mode={mode} close={() => select(null)} />
+      )}
     </>
   )
 }

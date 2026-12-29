@@ -9,7 +9,7 @@ from pathlib import Path
 
 import httpx
 
-from . import report
+from . import report, scan
 from .core.generate import generate
 from .core.schema import Unobservable, strict_json, validator
 from .core.trace import PATHS, PRESETS, blocked, trace
@@ -23,6 +23,7 @@ FAMILIES = ["shape", "choice", "length", "pattern", "numeric", "nested"]
 def parser():
     app = argparse.ArgumentParser(prog="schemarelay", description=__doc__, epilog=EXITS)
     commands = app.add_subparsers(dest="command", required=True)
+    scan.configure(commands)
     for key, desc in [
         ("trace", "Trace a JSON Schema or an MCP tool declaration with paired probes."),
         ("audit", "Sweep the frozen suite. Default includes intentionally broken fixtures."),
@@ -197,6 +198,8 @@ def diagnose(args):
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.command in ("scan-mcp", "lint-schema"):
+            return scan.run(args)
         if args.command == "bench-v2":
             from .study.run import run
 

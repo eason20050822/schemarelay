@@ -1,5 +1,17 @@
 # 从工具声明到首次可证实分歧
 
+## v2 · 三个观测入口
+
+| 入口 | 可观测内容 | 边界 |
+| --- | --- | --- |
+| [声明扫描](../schemarelay/scan.py) | 本地 JSON 或 MCP 输入、输出中的节点、规则与 JSON Pointer | 风险提示不能证明代理曾丢弃字段，缺 outputSchema 也可能出于设计 |
+| [语法前缀](../schemarelay/study/prefix.py) | 由原生 completion 导出的 grammar、每步目标 token 在语法采样后的 logit | 只核查两条固定序列，无法读取历史隐藏状态 |
+| [四臂调用](../schemarelay/study/hard.py) | 生成物、原始校验错误、重试历史、逐题用量和语义 | 语义答案隔离于反馈，仅用于判分 |
+
+[发现层](../schemarelay/discovery.py) 遵循 [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports)，支持 JSON 和 SSE。握手后回传会话标识及协议版本，忽略无关通知，逐页发送只读 tools/list。重复名称、重复游标或回复 ID 不匹配时拒绝给出残缺清单。stdio 使用相同的分页逻辑。外部命令按当前用户权限运行，只选择可信程序。
+
+scan-mcp 与 lint-schema 的退出码 1 表示有审阅项，3 表示扫描不完整或执行出错。静态检查遍历约束子节点及定义，不展开外部引用，也不推导所有分支的联合语义。可选 --backend 仅向指定模型发送入参探针，每份已知契约使用 4 个冻结值，自定义声明最多 8 个候选。未生成有效对照时保留错误。返回声明不进入模型。具体实验配置见 [v2 协议](PROTOCOL_V2.md)。
+
 ## 两条独立路径
 
 ```mermaid

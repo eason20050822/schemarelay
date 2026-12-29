@@ -44,13 +44,17 @@ jobs:
         shell: bash
         run: |
           test "$(git rev-parse v1-relay-freeze^{commit})" = 2688446c081e9c33164d55236ebb8f50d684483d
-          git diff --exit-code v1-relay-freeze -- schemarelay/{corpus,core,eval,freeze.py,freeze.json,tokens.py,proxy.py,qwen-tokenizer.json.gz} docs/PROTOCOL.md
+          test "$(git rev-parse v2-relay-freeze^{commit})" = dfe362af35950817718d50424058963cb14abe67
+          git show v1-relay-freeze:schemarelay/freeze.py | cmp - schemarelay/freeze_v1.py
+          git diff --exit-code v1-relay-freeze -- schemarelay/{corpus,core,eval,freeze.json,tokens.py,proxy.py,qwen-tokenizer.json.gz} docs/PROTOCOL.md ':!schemarelay/corpus/hard_calls_v2.json'
+          git diff --exit-code v2-relay-freeze -- schemarelay/{study,corpus,freeze.py} docs/PROTOCOL_V2.md benchmarks/{layers,real_llama_matrix,real_llm_repair}.json
       - run: python -m pip install -e ".[dev]"
       - run: ruff check
       - run: python -m pytest -q
       - run: schemarelay audit --suite all --proxy healthy --junit-xml healthy.xml --github-annotations
       - run: schemarelay bench-layers --check
       - run: schemarelay bench-llama --check
+      - run: schemarelay bench-v2 --check
       - run: schemarelay export-demo --check
 
   console:

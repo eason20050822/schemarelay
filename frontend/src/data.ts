@@ -107,7 +107,63 @@ type Session = {
   port: number
   stopped: boolean
 }
+export type Arm2 = 'prompt' | 'constrained' | 'blind' | 'field'
+type Metric = 'valid' | 'semantic' | 'joint' | 'cost' | 'p95_ms' | 'trigger' | 'repaired' | 'faithful'
+type ArmSummary = {
+  hits: Record<'valid' | 'semantic' | 'joint' | 'retries' | 'repaired' | 'faithful', number>
+  count: number
+  metrics: Record<Metric, number>
+  ci: Record<Metric, [number, number]>
+  total_tokens: number
+  prompt_tokens: number
+  completion_tokens: number
+}
+export type Verdict = 'GRAMMAR_BLOCKED' | 'GRAMMAR_LEAK_LATENT' | 'UNOBSERVABLE'
+type Counts = Record<Verdict, number>
+type Route = { blocked: boolean; step: number; token: number; prefix: string; piece: string }
+export type Reach = {
+  id: string
+  family: Family
+  probe: number
+  status: Verdict
+  reason: string
+  text: string
+  replacement: unknown
+  routes: Partial<Record<'bpe' | 'character', Route>>
+}
+type Study = {
+  tasks: Record<
+    string,
+    { id: string; tool: string; family: string; prompt: string; schema: object; expected: unknown }
+  >
+  prefix: {
+    rows: Reach[]
+    commit: string
+    tag: string
+    session: Session
+    summary: {
+      states: Counts
+      compiled: number
+      families: Record<Family, Counts>
+      controls: Record<string, { reachable: number; total: number }>
+    }
+    compilations: { id: string; response: { generation_settings: { grammar: string } } }[]
+    masks: Record<
+      string,
+      Record<'bpe' | 'character', { ids: number[]; logits: (0 | '-inf')[]; eog: number }>
+    >
+  }
+  hard: {
+    session: Session
+    rows: (Omit<Trial, 'arm' | 'case_id'> & { arm: Arm2; joint: boolean; family: string })[]
+    summary: {
+      arms: Record<Arm2, ArmSummary>
+      comparisons: Record<string, Record<Metric, { delta: number; ci: [number, number] }>>
+    }
+  }
+}
 type Evidence = {
+  v2: Study
   cases: Case[]
   traces: Trace[]
   tasks: Record<string, { prompt: string }>
@@ -149,7 +205,9 @@ export const modes: Record<Mode, string> = {
   equivalent: '等价改写',
 }
 export const sideModes = (d: Side) =>
-  (Object.keys(modes) as Mode[]).filter((x) => d === 'request' || !['live', 'pattern-first'].includes(x))
+  (Object.keys(modes) as Mode[]).filter(
+    (x) => d === 'request' || !['live', 'pattern-first'].includes(x),
+  )
 export const arms: Record<Arm, string> = {
   prompt: 'Prompt Only',
   constrained: 'Constrained',

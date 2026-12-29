@@ -10,6 +10,8 @@ from .corpus import calls, contracts
 from .eval.archive import check_llama, layers
 from .freeze import TAG, digest
 from .report import pytest_source
+from .study import hard
+from .study.run import check as check_v2
 
 
 def build(check=False):
@@ -17,6 +19,10 @@ def build(check=False):
     baseline = layers(bench, True)
     observed = check_llama(bench, "matrix")
     repair = check_llama(bench, "repair")
+    prefix = check_v2(bench, "prefix")
+    difficult = check_v2(bench, "hard")
+    if prefix["commit"] != difficult["commit"]:
+        raise ValueError("inconsistent Study v2 revisions")
     if repair["commit"] != observed["commit"]:
         raise ValueError("inconsistent frozen revisions")
     matrix = {(r["id"], r["probe"]): r for r in observed["rows"]}
@@ -71,6 +77,7 @@ def build(check=False):
         baseline=baseline,
         matrix=observed,
         repair=repair,
+        v2=dict(prefix=prefix, hard=difficult, tasks=hard.tasks()),
     )
     raw = canonical(data).encode()
     path = Path("frontend/src/evidence.b64")

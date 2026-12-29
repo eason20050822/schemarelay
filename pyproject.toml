@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "schemarelay"
-version = "0.1.0"
+version = "0.2.0"
 description = "Trace JSON Schema behavior across MCP and constrained decoding."
 requires-python = ">=3.10"
 dependencies = ["jsonschema>=4.23,<5", "pydantic>=2.10,<3", "httpx>=0.27,<1", "tokenizers==0.23.3"]
@@ -24,6 +24,7 @@ schemarelay = ["*.json","*.gz","corpus/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "--strict-markers"
 
 [tool.ruff]

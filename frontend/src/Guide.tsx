@@ -8,6 +8,7 @@ cd schemarelay
 python -m pip install -e ".[dev]"`
 const replay = `schemarelay bench-layers --check
 schemarelay bench-llama --check
+schemarelay bench-v2 --check
 schemarelay export-demo --check`
 const external = {
   Python:
@@ -64,6 +65,33 @@ export default function Guide() {
             <Snippet name="安装" text={setup} />
             <Snippet name="校验归档" text={replay} />
             <p>Python 3.10+。校验已记录的数据不加载模型。实测时使用独立输出目录。</p>
+          </section>
+          <section className="panel">
+            <h2>
+              <Cable size={17} />
+              批量契约体检
+            </h2>
+            <Snippet
+              name="lint-schema"
+              text='schemarelay lint-schema "examples/*.json" --junit-xml lint.xml --github-annotations --report-html lint.html'
+            />
+            <Snippet
+              name="scan-mcp"
+              text={
+                'schemarelay scan-mcp --stdio-cmd "' + external[lang] + '" --report-html inventory.html'
+              }
+            />
+            <Snippet
+              name="Streamable HTTP"
+              text={
+                'python examples/inventory.py\n# 在另一个终端运行夹具打印的命令\nschemarelay scan-mcp --http-url http://127.0.0.1:<实际端口>/mcp'
+              }
+            />
+            <p>
+              先初始化，逐页读 tools/list。支持 JSON 与 SSE，不发 tools/call。静态风险返回
+              1，执行失败返回 3。缺失可选 outputSchema 仅提示覆盖缺口。
+            </p>
+            <p>显式添加 --backend 才会将入参声明和探针交给模型。只有生成值违反源声明才能确认漏放。</p>
           </section>
           <section className="panel">
             <h2>
@@ -162,6 +190,11 @@ export default function Guide() {
               />
             )}
             <Snippet name="重新实测" text="schemarelay bench-llama --output .local/repeat" />
+            <Snippet name="Study v2" text="schemarelay bench-v2 --output .local/v2-repeat" />
+            <p>
+              v2 重测绑定 Windows x64 build 13731 及同包原生库。独立运行可追加 --study prefix 或 --study
+              hard。
+            </p>
             <p>
               重新实测需冻结标签、本地 GGUF 和 llama-server。使用 SCHEMARELAY_GGUF、SCHEMARELAY_SERVER
               指定文件，端口自动分配。

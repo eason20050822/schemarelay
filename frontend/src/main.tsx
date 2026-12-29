@@ -14,7 +14,9 @@ import TraceView from './TraceView'
 import Matrix from './Matrix'
 import Lab from './Lab'
 import Guide from './Guide'
+import { PrefixPanel, RepairPanel, Versions } from './Study'
 import './style.css'
+import './study.css'
 
 const nav = [
   ['trace', '跨层追踪', Route],
@@ -26,6 +28,9 @@ function App() {
   const [hash, setHash] = useState(location.hash)
   const [slug, ...args] = hash.replace(/^#\/?/, '').split('/')
   const page = nav.find(([key]) => slug === key) ?? nav[0]
+  const v2 = args[0] === 'v2' && (page[0] === 'matrix' || page[0] === 'lab')
+  const record = v2 ? data.v2.prefix : data.matrix
+  const tag = v2 ? data.v2.prefix.tag : data.tag
   useEffect(() => {
     const update = () => setHash(location.hash)
     window.addEventListener('hashchange', update)
@@ -34,7 +39,14 @@ function App() {
   useEffect(() => {
     document.title = page[1] + ' · SchemaRelay'
     window.scrollTo(0, 0)
-  }, [page])
+  }, [page, v2])
+  useEffect(() => {
+    if (!v2 || page[0] !== 'lab' || !args[1]) return
+    const handle = requestAnimationFrame(() =>
+      document.querySelector('.trial-compare')?.scrollIntoView(),
+    )
+    return () => cancelAnimationFrame(handle)
+  }, [hash])
   return (
     <>
       <header className="mast">
@@ -68,20 +80,29 @@ function App() {
         </div>
       </header>
       <main className="wrap">
+        {(page[0] === 'matrix' || page[0] === 'lab') && <Versions page={page[0]} current={v2} />}
         {page[0] === 'trace' ? (
           <TraceView key={hash} route={args} />
         ) : page[0] === 'matrix' ? (
-          <Matrix />
+          v2 ? (
+            <PrefixPanel route={args.slice(1)} />
+          ) : (
+            <Matrix />
+          )
         ) : page[0] === 'lab' ? (
-          <Lab />
+          v2 ? (
+            <RepairPanel current={args[1]} />
+          ) : (
+            <Lab />
+          )
         ) : (
           <Guide />
         )}
       </main>
       <footer className="wrap">
-        <a href={repo + '/tree/' + data.tag} target="_blank" rel="noreferrer">
+        <a href={repo + '/tree/' + tag} target="_blank" rel="noreferrer">
           <GitBranch size={14} />
-          {data.tag} · {data.matrix.commit.slice(0, 7)}
+          {tag} · {record.commit.slice(0, 7)}
         </a>
         <span>
           Draft 2020-12 <i /> MIT

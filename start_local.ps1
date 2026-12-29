@@ -6,7 +6,7 @@ try {
     if ($Verify) {
         $local = Join-Path $PSScriptRoot '.venv/Scripts/schemarelay.exe'
         $cli = if (Test-Path -LiteralPath $local) { $local } else { 'schemarelay' }
-        foreach ($command in @('bench-layers', 'bench-llama', 'export-demo')) {
+        foreach ($command in @('bench-layers', 'bench-llama', 'bench-v2', 'export-demo')) {
             & $cli $command --check
             if ($LASTEXITCODE) { throw "Verification failed for $command" }
         }
