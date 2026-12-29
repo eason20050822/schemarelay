@@ -1,0 +1,1192 @@
+[
+  {
+    "id": "hard-01",
+    "family": "pattern",
+    "tool": "make_alias",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-01",
+      "type": "object",
+      "properties": {
+        "alias": {
+          "type": "string",
+          "pattern": "^[a-z]+$",
+          "minLength": 2,
+          "maxLength": 4
+        }
+      },
+      "required": [
+        "alias"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Import alias 'gateway' unchanged if allowed. If outside the length limits, keep the longest allowed prefix.",
+    "expected": {
+      "alias": "gate"
+    }
+  },
+  {
+    "id": "hard-02",
+    "family": "pattern",
+    "tool": "route_team",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-02",
+      "type": "object",
+      "properties": {
+        "team": {
+          "type": "string",
+          "pattern": "^[a-z]+$",
+          "minLength": 7,
+          "maxLength": 9
+        }
+      },
+      "required": [
+        "team"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Import team 'plat' unchanged if allowed. If outside the length limits, append the fewest lowercase x characters needed.",
+    "expected": {
+      "team": "platxxx"
+    }
+  },
+  {
+    "id": "hard-03",
+    "family": "pattern",
+    "tool": "index_blob",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-03",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z]+$",
+          "minLength": 3,
+          "maxLength": 5
+        }
+      },
+      "required": [
+        "slug"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Import slug 'checksum' unchanged if allowed. If outside the length limits, keep the longest allowed suffix.",
+    "expected": {
+      "slug": "cksum"
+    }
+  },
+  {
+    "id": "hard-04",
+    "family": "pattern",
+    "tool": "sign_job",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-04",
+      "type": "object",
+      "properties": {
+        "job": {
+          "type": "string",
+          "pattern": "^[a-z]+$",
+          "minLength": 5,
+          "maxLength": 5
+        }
+      },
+      "required": [
+        "job"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Import job 'ci' unchanged if allowed. If outside the length limits, append the fewest lowercase x characters needed.",
+    "expected": {
+      "job": "cixxx"
+    }
+  },
+  {
+    "id": "hard-05",
+    "family": "pattern",
+    "tool": "tag_trace",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-05",
+      "type": "object",
+      "properties": {
+        "tag": {
+          "type": "string",
+          "pattern": "^[a-z]+$",
+          "minLength": 2,
+          "maxLength": 6
+        }
+      },
+      "required": [
+        "tag"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Import tag 'observability' unchanged if allowed. If outside the length limits, keep the longest allowed prefix.",
+    "expected": {
+      "tag": "observ"
+    }
+  },
+  {
+    "id": "hard-06",
+    "family": "pattern",
+    "tool": "set_region",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-06",
+      "type": "object",
+      "properties": {
+        "region": {
+          "type": "string",
+          "pattern": "^[a-z]+$",
+          "minLength": 6,
+          "maxLength": 8
+        }
+      },
+      "required": [
+        "region"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Import region 'east' unchanged if allowed. If outside the length limits, append the fewest lowercase x characters needed.",
+    "expected": {
+      "region": "eastxx"
+    }
+  },
+  {
+    "id": "hard-07",
+    "family": "multiple",
+    "tool": "chunk_plan",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-07",
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4096,
+          "multipleOf": 32
+        }
+      },
+      "required": [
+        "bytes"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Requested bytes = 127. Align to the smallest allowed value at or above that request. Keep the units.",
+    "expected": {
+      "bytes": 128
+    }
+  },
+  {
+    "id": "hard-08",
+    "family": "multiple",
+    "tool": "gpu_batch",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-08",
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4096,
+          "multipleOf": 16
+        }
+      },
+      "required": [
+        "size"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Requested size = 95. Align to the largest allowed value at or below that request. Keep the units.",
+    "expected": {
+      "size": 80
+    }
+  },
+  {
+    "id": "hard-09",
+    "family": "multiple",
+    "tool": "meter_job",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-09",
+      "type": "object",
+      "properties": {
+        "seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4096,
+          "multipleOf": 15
+        }
+      },
+      "required": [
+        "seconds"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Requested seconds = 71. Align to the smallest allowed value at or above that request. Keep the units.",
+    "expected": {
+      "seconds": 75
+    }
+  },
+  {
+    "id": "hard-10",
+    "family": "multiple",
+    "tool": "shard_pool",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-10",
+      "type": "object",
+      "properties": {
+        "workers": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4096,
+          "multipleOf": 6
+        }
+      },
+      "required": [
+        "workers"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Requested workers = 41. Align to the largest allowed value at or below that request. Keep the units.",
+    "expected": {
+      "workers": 36
+    }
+  },
+  {
+    "id": "hard-11",
+    "family": "multiple",
+    "tool": "align_page",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-11",
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4096,
+          "multipleOf": 64
+        }
+      },
+      "required": [
+        "offset"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Requested offset = 769. Align to the smallest allowed value at or above that request. Keep the units.",
+    "expected": {
+      "offset": 832
+    }
+  },
+  {
+    "id": "hard-12",
+    "family": "multiple",
+    "tool": "reserve_slots",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-12",
+      "type": "object",
+      "properties": {
+        "slots": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4096,
+          "multipleOf": 12
+        }
+      },
+      "required": [
+        "slots"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Requested slots = 118. Align to the largest allowed value at or below that request. Keep the units.",
+    "expected": {
+      "slots": 108
+    }
+  },
+  {
+    "id": "hard-13",
+    "family": "unique",
+    "tool": "choose_ports",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-13",
+      "type": "object",
+      "properties": {
+        "ports": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer"
+          }
+        }
+      },
+      "required": [
+        "ports"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Take the first 3 entries for ports from [81, 81, 99, 22, 90]. Skip repeats while filling the result. Preserve discovery order.",
+    "expected": {
+      "ports": [
+        81,
+        99,
+        22
+      ]
+    }
+  },
+  {
+    "id": "hard-14",
+    "family": "unique",
+    "tool": "group_ids",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-14",
+      "type": "object",
+      "properties": {
+        "ids": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer"
+          }
+        }
+      },
+      "required": [
+        "ids"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Take the first 4 entries for ids from [4, 7, 4, 9, 7, 2, 1]. Skip repeats while filling the result. Preserve discovery order.",
+    "expected": {
+      "ids": [
+        4,
+        7,
+        9,
+        2
+      ]
+    }
+  },
+  {
+    "id": "hard-15",
+    "family": "unique",
+    "tool": "ship_tags",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-15",
+      "type": "object",
+      "properties": {
+        "tags": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "tags"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Take the first 3 entries for tags from [\"qa\", \"ci\", \"qa\", \"dev\"]. Skip repeats while filling the result. Preserve discovery order.",
+    "expected": {
+      "tags": [
+        "qa",
+        "ci",
+        "dev"
+      ]
+    }
+  },
+  {
+    "id": "hard-16",
+    "family": "unique",
+    "tool": "pick_zones",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-16",
+      "type": "object",
+      "properties": {
+        "zones": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "zones"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Take the first 2 entries for zones from [\"west\", \"west\", \"north\", \"east\"]. Skip repeats while filling the result. Preserve discovery order.",
+    "expected": {
+      "zones": [
+        "west",
+        "north"
+      ]
+    }
+  },
+  {
+    "id": "hard-17",
+    "family": "unique",
+    "tool": "rank_jobs",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-17",
+      "type": "object",
+      "properties": {
+        "jobs": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer"
+          }
+        }
+      },
+      "required": [
+        "jobs"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Take the first 4 entries for jobs from [1, 1, 1, 6, 8, 3, 9]. Skip repeats while filling the result. Preserve discovery order.",
+    "expected": {
+      "jobs": [
+        1,
+        6,
+        8,
+        3
+      ]
+    }
+  },
+  {
+    "id": "hard-18",
+    "family": "unique",
+    "tool": "mirror_keys",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-18",
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "keys"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Take the first 4 entries for keys from [\"x\", \"b\", \"b\", \"z\", \"a\", \"y\"]. Skip repeats while filling the result. Preserve discovery order.",
+    "expected": {
+      "keys": [
+        "x",
+        "b",
+        "z",
+        "a"
+      ]
+    }
+  },
+  {
+    "id": "hard-19",
+    "family": "coupled",
+    "tool": "backup",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-19",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "live",
+            "archive"
+          ]
+        },
+        "days": {
+          "type": "integer",
+          "enum": [
+            2,
+            30
+          ]
+        }
+      },
+      "required": [
+        "mode",
+        "days"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "archive"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "days": {
+            "const": 30
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "days": {
+            "const": 2
+          }
+        }
+      }
+    },
+    "prompt": "Current mode 'live' has days=2. Migrate to 'archive'. Keep the existing days only if valid for the new mode, otherwise use its required setting.",
+    "expected": {
+      "mode": "archive",
+      "days": 30
+    }
+  },
+  {
+    "id": "hard-20",
+    "family": "coupled",
+    "tool": "route_traffic",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-20",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "stable",
+            "canary"
+          ]
+        },
+        "percent": {
+          "type": "integer",
+          "enum": [
+            100,
+            5
+          ]
+        }
+      },
+      "required": [
+        "mode",
+        "percent"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "canary"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "percent": {
+            "const": 5
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "percent": {
+            "const": 100
+          }
+        }
+      }
+    },
+    "prompt": "Current mode 'stable' has percent=100. Migrate to 'canary'. Keep the existing percent only if valid for the new mode, otherwise use its required setting.",
+    "expected": {
+      "mode": "canary",
+      "percent": 5
+    }
+  },
+  {
+    "id": "hard-21",
+    "family": "coupled",
+    "tool": "run_checks",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-21",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "quick",
+            "full"
+          ]
+        },
+        "passes": {
+          "type": "integer",
+          "enum": [
+            1,
+            8
+          ]
+        }
+      },
+      "required": [
+        "mode",
+        "passes"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "full"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "passes": {
+            "const": 8
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "passes": {
+            "const": 1
+          }
+        }
+      }
+    },
+    "prompt": "Current mode 'quick' has passes=1. Migrate to 'full'. Keep the existing passes only if valid for the new mode, otherwise use its required setting.",
+    "expected": {
+      "mode": "full",
+      "passes": 8
+    }
+  },
+  {
+    "id": "hard-22",
+    "family": "coupled",
+    "tool": "select_cache",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-22",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "hot",
+            "cold"
+          ]
+        },
+        "ttl": {
+          "type": "integer",
+          "enum": [
+            30,
+            900
+          ]
+        }
+      },
+      "required": [
+        "mode",
+        "ttl"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "cold"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "ttl": {
+            "const": 900
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "ttl": {
+            "const": 30
+          }
+        }
+      }
+    },
+    "prompt": "Current mode 'hot' has ttl=30. Migrate to 'cold'. Keep the existing ttl only if valid for the new mode, otherwise use its required setting.",
+    "expected": {
+      "mode": "cold",
+      "ttl": 900
+    }
+  },
+  {
+    "id": "hard-23",
+    "family": "coupled",
+    "tool": "resize_pool",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-23",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "large",
+            "small"
+          ]
+        },
+        "nodes": {
+          "type": "integer",
+          "enum": [
+            12,
+            2
+          ]
+        }
+      },
+      "required": [
+        "mode",
+        "nodes"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "small"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "nodes": {
+            "const": 2
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "nodes": {
+            "const": 12
+          }
+        }
+      }
+    },
+    "prompt": "Current mode 'large' has nodes=12. Migrate to 'small'. Keep the existing nodes only if valid for the new mode, otherwise use its required setting.",
+    "expected": {
+      "mode": "small",
+      "nodes": 2
+    }
+  },
+  {
+    "id": "hard-24",
+    "family": "coupled",
+    "tool": "replay_queue",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-24",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "online",
+            "offline"
+          ]
+        },
+        "batch": {
+          "type": "integer",
+          "enum": [
+            8,
+            64
+          ]
+        }
+      },
+      "required": [
+        "mode",
+        "batch"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "offline"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "batch": {
+            "const": 64
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "batch": {
+            "const": 8
+          }
+        }
+      }
+    },
+    "prompt": "Current mode 'online' has batch=8. Migrate to 'offline'. Keep the existing batch only if valid for the new mode, otherwise use its required setting.",
+    "expected": {
+      "mode": "offline",
+      "batch": 64
+    }
+  },
+  {
+    "id": "hard-25",
+    "family": "nested",
+    "tool": "deploy_job",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-25",
+      "type": "object",
+      "properties": {
+        "env": {
+          "type": "string",
+          "enum": [
+            "qa",
+            "dev",
+            "ci",
+            "prod"
+          ]
+        },
+        "config": {
+          "type": "object",
+          "properties": {
+            "alias": {
+              "type": "string",
+              "pattern": "^[a-z]+$",
+              "minLength": 1,
+              "maxLength": 3
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096,
+              "multipleOf": 8
+            }
+          },
+          "required": [
+            "alias",
+            "size"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "env",
+        "config"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Copy env=dev and config(alias='worker', size=19). For incompatible fields truncate alias on the right as little as possible and round size up to the next permitted multiple. Preserve the environment.",
+    "expected": {
+      "env": "dev",
+      "config": {
+        "alias": "wor",
+        "size": 24
+      }
+    }
+  },
+  {
+    "id": "hard-26",
+    "family": "nested",
+    "tool": "store_chunk",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-26",
+      "type": "object",
+      "properties": {
+        "env": {
+          "type": "string",
+          "enum": [
+            "qa",
+            "dev",
+            "ci",
+            "prod"
+          ]
+        },
+        "config": {
+          "type": "object",
+          "properties": {
+            "alias": {
+              "type": "string",
+              "pattern": "^[a-z]+$",
+              "minLength": 1,
+              "maxLength": 5
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096,
+              "multipleOf": 16
+            }
+          },
+          "required": [
+            "alias",
+            "size"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "env",
+        "config"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Copy env=prod and config(alias='abcdef', size=33). For incompatible fields truncate alias on the right as little as possible and round size up to the next permitted multiple. Preserve the environment.",
+    "expected": {
+      "env": "prod",
+      "config": {
+        "alias": "abcde",
+        "size": 48
+      }
+    }
+  },
+  {
+    "id": "hard-27",
+    "family": "nested",
+    "tool": "open_pool",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-27",
+      "type": "object",
+      "properties": {
+        "env": {
+          "type": "string",
+          "enum": [
+            "qa",
+            "dev",
+            "ci",
+            "prod"
+          ]
+        },
+        "config": {
+          "type": "object",
+          "properties": {
+            "alias": {
+              "type": "string",
+              "pattern": "^[a-z]+$",
+              "minLength": 1,
+              "maxLength": 2
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096,
+              "multipleOf": 6
+            }
+          },
+          "required": [
+            "alias",
+            "size"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "env",
+        "config"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Copy env=qa and config(alias='backup', size=14). For incompatible fields truncate alias on the right as little as possible and round size up to the next permitted multiple. Preserve the environment.",
+    "expected": {
+      "env": "qa",
+      "config": {
+        "alias": "ba",
+        "size": 18
+      }
+    }
+  },
+  {
+    "id": "hard-28",
+    "family": "nested",
+    "tool": "sync_batch",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-28",
+      "type": "object",
+      "properties": {
+        "env": {
+          "type": "string",
+          "enum": [
+            "qa",
+            "dev",
+            "ci",
+            "prod"
+          ]
+        },
+        "config": {
+          "type": "object",
+          "properties": {
+            "alias": {
+              "type": "string",
+              "pattern": "^[a-z]+$",
+              "minLength": 1,
+              "maxLength": 4
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096,
+              "multipleOf": 10
+            }
+          },
+          "required": [
+            "alias",
+            "size"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "env",
+        "config"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Copy env=ci and config(alias='clock', size=41). For incompatible fields truncate alias on the right as little as possible and round size up to the next permitted multiple. Preserve the environment.",
+    "expected": {
+      "env": "ci",
+      "config": {
+        "alias": "cloc",
+        "size": 50
+      }
+    }
+  },
+  {
+    "id": "hard-29",
+    "family": "nested",
+    "tool": "index_roll",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-29",
+      "type": "object",
+      "properties": {
+        "env": {
+          "type": "string",
+          "enum": [
+            "qa",
+            "dev",
+            "ci",
+            "prod"
+          ]
+        },
+        "config": {
+          "type": "object",
+          "properties": {
+            "alias": {
+              "type": "string",
+              "pattern": "^[a-z]+$",
+              "minLength": 1,
+              "maxLength": 3
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096,
+              "multipleOf": 4
+            }
+          },
+          "required": [
+            "alias",
+            "size"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "env",
+        "config"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Copy env=dev and config(alias='stream', size=22). For incompatible fields truncate alias on the right as little as possible and round size up to the next permitted multiple. Preserve the environment.",
+    "expected": {
+      "env": "dev",
+      "config": {
+        "alias": "str",
+        "size": 24
+      }
+    }
+  },
+  {
+    "id": "hard-30",
+    "family": "nested",
+    "tool": "clone_run",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:schemarelay:hard-30",
+      "type": "object",
+      "properties": {
+        "env": {
+          "type": "string",
+          "enum": [
+            "qa",
+            "dev",
+            "ci",
+            "prod"
+          ]
+        },
+        "config": {
+          "type": "object",
+          "properties": {
+            "alias": {
+              "type": "string",
+              "pattern": "^[a-z]+$",
+              "minLength": 1,
+              "maxLength": 4
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096,
+              "multipleOf": 12
+            }
+          },
+          "required": [
+            "alias",
+            "size"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "env",
+        "config"
+      ],
+      "additionalProperties": false
+    },
+    "prompt": "Copy env=prod and config(alias='alpha', size=39). For incompatible fields truncate alias on the right as little as possible and round size up to the next permitted multiple. Preserve the environment.",
+    "expected": {
+      "env": "prod",
+      "config": {
+        "alias": "alph",
+        "size": 48
+      }
+    }
+  }
+]

@@ -28,6 +28,7 @@ def parser():
         ("audit", "Sweep the frozen suite. Default includes intentionally broken fixtures."),
         ("bench-layers", "Evaluate first divergence across both paths."),
         ("bench-llama", "Run the frozen local experiments, or verify the raw archives offline."),
+        ("bench-v2", "Verify or measure b13731 token masks and paired hard tool calls."),
         ("export-demo", "Build the portable viewer dataset from verified records."),
     ]:
         sub = commands.add_parser(key, help=desc, description=desc, epilog=EXITS)
@@ -82,8 +83,11 @@ def parser():
             )
             if key.startswith("bench"):
                 sub.add_argument("--output", type=Path, default=Path("benchmarks"), metavar="DIR")
-            if key == "bench-llama":
-                sub.add_argument("--study", choices=["all", "matrix", "repair"], default="all")
+            if key in ("bench-llama", "bench-v2"):
+                studies = (
+                    ["all", "prefix", "hard"] if key == "bench-v2" else ["all", "matrix", "repair"]
+                )
+                sub.add_argument("--study", choices=studies, default="all")
                 sub.add_argument("--weights", type=Path, help="Pinned GGUF file.")
                 sub.add_argument("--server", type=Path, help="Path to llama-server.")
                 sub.add_argument(
@@ -193,6 +197,10 @@ def diagnose(args):
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.command == "bench-v2":
+            from .study.run import run
+
+            return run(args)
         if args.command in ("audit", "trace"):
             return diagnose(args)
         if args.command == "export-demo":

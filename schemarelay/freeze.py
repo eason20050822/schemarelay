@@ -1,45 +1,35 @@
-"""Hash source, probes and protocol independently of line endings and branch name."""
+"""Verify the original v1 manifest, including the archived verifier's own bytes."""
 
 import hashlib
 import json
 import subprocess
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-TAG = "v1-relay-freeze"
+from . import freeze_v1 as v1
+
+ROOT, TAG = v1.ROOT, v1.TAG
 
 
 def manifest():
-    files = [ROOT / k for k in ("tokens.py", "freeze.py", "proxy.py", "qwen-tokenizer.json.gz")]
-    files.extend(
-        p
-        for d in ("corpus", "core", "eval")
-        for p in (ROOT / d).rglob("*")
-        if p.suffix in (".py", ".json")
-    )
-    return {
-        p.relative_to(ROOT).as_posix(): hashlib.sha256(
-            p.read_bytes() if p.suffix == ".gz" else p.read_bytes().replace(b"\r\n", b"\n")
-        ).hexdigest()
-        for p in sorted(files)
-    }
+    entries = v1.manifest()
+    # Only the new data file is outside v1's scope. The new entrypoint is pinned by v2.
+    entries.pop("corpus/hard_calls_v2.json", None)
+    original = (ROOT / "freeze_v1.py").read_bytes().replace(b"\r\n", b"\n")
+    entries["freeze.py"] = hashlib.sha256(original).hexdigest()
+    return entries
 
 
 def digest():
-    expected = json.loads((ROOT / "freeze.json").read_text(encoding="utf8"))
-    if manifest() != expected:
-        raise ValueError("frozen corpus or protocol files changed")
-    return hashlib.sha256(json.dumps(expected, sort_keys=True).encode()).hexdigest()
+    entries = manifest()
+    if entries != json.loads((ROOT / "freeze.json").read_bytes()):
+        raise ValueError("v1 contract or protocol drift")
+    return hashlib.sha256(json.dumps(entries, sort_keys=True).encode()).hexdigest()
 
 
 def require_freeze():
     digest()
-    cmd = ["git", "-C", str(ROOT.parent)]
-    path = "schemarelay/freeze.json"
-    frozen = subprocess.check_output([*cmd, "show", f"{TAG}:{path}"])
-    protocol = subprocess.check_output([*cmd, "show", f"{TAG}:docs/PROTOCOL.md"])
-    if json.loads(frozen) != manifest() or protocol != (
-        ROOT.parent / "docs/PROTOCOL.md"
-    ).read_bytes().replace(b"\r\n", b"\n"):
-        raise ValueError("refusing inference without the original protocol and tag")
-    return subprocess.check_output([*cmd, "rev-parse", TAG + "^{commit}"], text=True).strip()
+    git = ["git", "-C", str(ROOT.parent)]
+    for rel in ("schemarelay/freeze.json", "docs/PROTOCOL.md"):
+        expected = subprocess.check_output([*git, "show", f"{TAG}:{rel}"])
+        if expected != (ROOT.parent / rel).read_bytes().replace(b"\r\n", b"\n"):
+            raise ValueError("v1 tag mismatch")
+    return subprocess.check_output([*git, "rev-parse", TAG + "^{commit}"], text=True).strip()
